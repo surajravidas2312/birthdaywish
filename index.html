@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF8F1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Happy Birthday</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FBF8F1;
+      --sage: #2D6A4F;
+      --sage-deep: #1B4332;
+      --terra: #E07A5F;
+      --ink: #1E1E24;
+      --yellow: #F6D56B;
+      --gold: #E9C46A;
+      --card: #fffdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--ink);
+      background: #e7e0d2;
+      display: grid;
+      place-items: center;
+    }
+
+    button { font-family: inherit; }
+
+    .phone {
+      width: min(430px, 100%);
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(30, 30, 36, 0.07) 1px, transparent 1px);
+      background-size: 13px 13px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+      flex: none;
+    }
+
+    .bars span {
+      display: block;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(30, 30, 36, 0.16);
+    }
+
+    .bars span.on { background: var(--sage); }
+
+    .deck { flex: 1; min-height: 0; position: relative; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 16px 18px;
+    }
+
+    .slide.active { display: block; }
+    .slide.forward { animation: in-right 0.38s ease; }
+    .slide.back { animation: in-left 0.38s ease; }
+
+    @keyframes in-right {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes in-left {
+      from { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .nav {
+      flex: none;
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 10px;
+      padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--paper) 72%, rgba(251, 248, 241, 0));
+    }
+
+    .nav button, .cta, .replay, .remedy {
+      min-height: 52px;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      touch-action: manipulation;
+    }
+
+    .nav button:active,
+    .cta:active,
+    .replay:active,
+    .remedy:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .nav button:disabled, .remedy:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    #back { background: var(--card); color: var(--ink); }
+    #next, .cta { background: var(--sage); color: #fff; }
+    .replay { background: var(--terra); color: #fff; width: 100%; }
+    .remedy {
+      width: 100%;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px 12px;
+      line-height: 1.3;
+    }
+
+    .nav button:focus-visible,
+    .cta:focus-visible,
+    .replay:focus-visible,
+    .remedy:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .kicker {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 8px;
+    }
+
+    .file-tab {
+      display: inline-block;
+      background: var(--sage);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border: 3px solid var(--ink);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      margin-bottom: -3px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .file, .panel, .patient, .rx {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .file {
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+    }
+
+    .stamp {
+      display: block;
+      margin: 0 0 12px;
+      border: 3px solid var(--terra);
+      color: var(--terra);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.03em;
+      line-height: 1.35;
+      text-align: center;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    h1, h2, .narrator, .duo figcaption, .trio figcaption, .status, .score, .rx-top strong, .rx .sign, .player-note strong {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .file h1 {
+      font-size: 1.85rem;
+      line-height: 1.05;
+      font-weight: 700;
+      margin: 8px 0 10px;
+      clear: both;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage-deep);
+      border-top: 2px dashed rgba(30, 30, 36, 0.25);
+      border-bottom: 2px dashed rgba(30, 30, 36, 0.25);
+      padding: 8px 0;
+      margin-bottom: 12px;
+    }
+
+    .file p, .bubble, .rx p, .complaint, .player-note span, .hint {
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .file p { margin-bottom: 16px; }
+    .cta, .replay { width: 100%; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .panel { border-radius: 16px; padding: 10px; }
+
+    .frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 38dvh;
+      overflow: hidden;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .frame.wide {
+      aspect-ratio: 9 / 16;
+      width: min(100%, calc(52dvh * 9 / 16));
+      max-height: 52dvh;
+      margin-inline: auto;
+      background: #fff;
+    }
+
+    .duo, .trio { display: grid; gap: 8px; }
+    .duo { grid-template-columns: 1fr 1fr; }
+    .trio { grid-template-columns: repeat(3, 1fr); }
+    .duo .panel, .trio .panel { padding: 8px; box-shadow: 3px 3px 0 var(--ink); }
+    .duo .frame, .trio .frame { aspect-ratio: 3 / 4; max-height: 28dvh; }
+
+    .panel.spotlight {
+      border-color: var(--terra);
+      box-shadow: 5px 5px 0 var(--terra);
+    }
+
+    .frame.spotlight {
+      aspect-ratio: 3 / 4;
+      max-height: 46dvh;
+      border-color: var(--terra);
+    }
+    .duo figcaption, .trio figcaption {
+      font-size: 0.72rem;
+      text-align: center;
+      margin-top: 6px;
+      line-height: 1.2;
+    }
+
+    .frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      display: block;
+    }
+
+    .missing-label {
+      display: none;
+      position: absolute;
+      inset: 0;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      background: repeating-linear-gradient(135deg, #efe7d6 0 10px, #f7f1e4 10px 20px);
+    }
+
+    .frame.is-empty img { visibility: hidden; }
+    .frame.is-empty .missing-label { display: grid; }
+
+    .narrator {
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px 12px;
+      font-size: 1.02rem;
+      line-height: 1.3;
+    }
+
+    .bubble {
+      position: relative;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      bottom: -13px;
+      border-width: 13px 10px 0;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent;
+    }
+
+    .bubble::before {
+      content: "";
+      position: absolute;
+      left: 31px;
+      bottom: -8px;
+      border-width: 10px 7px 0;
+      border-style: solid;
+      border-color: #fff transparent transparent;
+      z-index: 1;
+    }
+
+    .finale h2 { font-size: 1.65rem; line-height: 1.05; }
+
+    .er h2 { font-size: 1.45rem; line-height: 1.1; margin-bottom: 4px; }
+
+    .score {
+      font-size: 0.95rem;
+      color: var(--sage-deep);
+    }
+
+    .patient-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .emoji {
+      font-size: 2rem;
+      line-height: 1;
+      flex: none;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #fff4ef;
+    }
+
+    .patient {
+      border-radius: 16px;
+      padding: 14px;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .patient.pop { animation: heal 0.45s ease; }
+
+    @keyframes heal {
+      0% { transform: scale(0.98); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .patient.cured {
+      background: #e7f6ee;
+      border-color: var(--sage);
+    }
+
+    .patient.cured .pill {
+      background: #fff;
+      border-color: var(--sage);
+      color: var(--sage-deep);
+    }
+
+    .remedies { display: flex; flex-direction: column; gap: 8px; }
+
+    .hint {
+      min-height: 1.4em;
+      color: var(--terra);
+      font-weight: 600;
+    }
+
+    .hint.good { color: var(--sage); }
+
+    .hint.shake { animation: nudge 0.35s ease; }
+
+    @keyframes nudge {
+      25% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    .rx {
+      border-color: var(--sage);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+    }
+
+    .rx-top strong {
+      display: block;
+      color: var(--sage);
+      font-size: 1.02rem;
+      line-height: 1.3;
+    }
+
+    .rx-dob {
+      margin-top: 4px;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--terra);
+      font-size: 0.92rem;
+    }
+    .rx p { margin-top: 6px; }
+    .rx .sign { margin-top: 10px; color: var(--sage-deep); }
+
+    .player {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--ink);
+      background: #fff;
+      min-height: 152px;
+    }
+
+    .player iframe { display: block; width: 100%; height: 152px; border: 0; }
+    .player-note {
+      display: none;
+      min-height: 152px;
+      padding: 18px 14px;
+      text-align: center;
+      align-content: center;
+    }
+    .player.is-empty iframe { display: none; }
+    .player.is-empty .player-note { display: grid; }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    @media (min-width: 480px) {
+      body { padding: 20px; }
+      .phone {
+        height: min(100dvh, 880px);
+        border: 3px solid var(--ink);
+        border-radius: 28px;
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide.forward, .slide.back, .patient.pop, .hint.shake { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="bars" id="bars" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-label="Story progress">
+      <span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <div class="deck">
+      <section class="slide active" data-title="Case file">
+        <div class="file-tab">Dept. of Herbs &amp; Good Vibes</div>
+        <article class="file">
+          <div class="stamp">Confidential case file • DOB: 07.12.2004</div>
+          <p class="kicker">Case file no. BAMS-01</p>
+          <h1>The Origin of Dr. <span class="her-name">Nayana</span></h1>
+          <div class="meta">
+            <span>Smile: unstoppable</span>
+            <span>Turning 22</span>
+          </div>
+          <p>I've only known you for a few months, so I did some research to see how you became the person you are today. You're turning 22.</p>
+          <button type="button" class="cta" id="openCase">Open Case File 🌿</button>
+        </article>
+      </section>
+
+      <section class="slide" data-title="Chapter 1">
+        <div class="stack">
+          <div class="narrator">Evidence shows the signature smile was already there from day one.</div>
+          <figure class="panel">
+            <div class="frame">
+              <img data-slot="cheeks" alt="Age 1, hands on cheeks, smiling" />
+              <span class="missing-label">Add pic1_cheeks.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <div class="bubble">Thinking about all the people I'm going to cure with good vibes one day.</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Chapter 2">
+        <div class="stack">
+          <div class="narrator">Already practicing the friendly bedside greeting.</div>
+          <figure class="panel">
+            <div class="frame">
+              <img data-slot="waving" alt="Waving hello" />
+              <span class="missing-label">Add pic2_waving.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <div class="bubble">Hi! Just checking in to make sure everyone is staying hydrated and smiling!</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Chapter 3">
+        <div class="stack">
+          <div class="narrator">Exhibit C: Fieldwork in coconut benefits and classic rose poses.</div>
+          <div class="duo">
+            <figure class="panel">
+              <div class="frame">
+                <img data-slot="coconut" alt="Near a coconut tree" />
+                <span class="missing-label">Add pic3_coconut.jpg</span>
+              </div>
+              <!-- <figcaption>Coconut tree</figcaption> -->
+            </figure>
+            <figure class="panel">
+              <div class="frame">
+                <img data-slot="rose" alt="Holding a rose" />
+                <span class="missing-label">Add pic4_rose.jpg</span>
+              </div>
+              <!-- <figcaption>The rose</figcaption> -->
+            </figure>
+          </div>
+          <div class="bubble">Step 1: Research coconut oil benefits. Step 2: Pose casually with a rose like a future legend.</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Chapter 4">
+        <div class="stack">
+          <div class="narrator">Praying early for the strength to survive future medical exams.</div>
+          <figure class="panel">
+            <div class="frame">
+              <img data-slot="stage" alt="On stage in a white gown, hands in prayer" />
+              <span class="missing-label">Add pic5_stage.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <div class="bubble">Dear universe, please give me the strength to memorize 1,000 Sanskrit shlokas.</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Chapter 5">
+        <div class="stack">
+          <div class="narrator">Making the annual wish for unlimited cake and zero surprise vivas.</div>
+          <figure class="panel">
+            <div class="frame">
+              <img data-slot="cake" alt="Blowing out birthday candles" />
+              <span class="missing-label">Add pic6_cake.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <div class="bubble">Wishing for unlimited birthday cake and zero surprise viva exams!</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Chapter 6">
+        <div class="stack">
+          <div class="narrator">Exhibit F: Official medical college era unlocked!</div>
+          <div class="duo">
+            <figure class="panel">
+              <div class="frame">
+                <img data-slot="doll" alt="White coat, putting a baby doll to sleep" />
+                <span class="missing-label">Add pic7_doll.jpg</span>
+              </div>
+              <!-- <figcaption>Lullaby rounds</figcaption> -->
+            </figure>
+            <figure class="panel">
+              <div class="frame">
+                <img data-slot="coathand" alt="Holding her white coat" />
+                <span class="missing-label">Add pic8_coathand.jpg</span>
+              </div>
+              <!-- <figcaption>The coat</figcaption> -->
+            </figure>
+          </div>
+          <div class="bubble">Putting a plastic doll to sleep with 100% Ayurvedic lullabies... diagnosis: cured of insomnia!</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Favorite frame">
+        <div class="stack">
+          <div class="narrator">My Favorite Frame: Some things clearly haven't changed—and honestly, they shouldn't.</div>
+          <figure class="panel spotlight">
+            <div class="frame spotlight">
+              <img data-slot="dhavani" alt="Red dhavani" />
+              <span class="missing-label">Add pic9_dhavani.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <div class="bubble">Looking at these old photos, one thing clearly hasn't changed—that bright, genuine smile. It's honestly one of the best things about you. Keep smiling like this always!</div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Dosha ER">
+        <div class="stack er">
+          <div>
+            <p class="kicker">Chapter 08</p>
+            <h2>Dosha ER: Diagnose &amp; Cure! 🩺</h2>
+            <p class="score" id="score">0/3 cured</p>
+          </div>
+          <article class="patient" id="patientCard">
+            <div class="patient-top">
+              <span class="emoji" id="patientEmoji" aria-hidden="true">🥵</span>
+              <span class="pill" id="patientStatus">PATIENT #1 • NEEDS CURE</span>
+            </div>
+            <p class="complaint" id="patientComplaint"></p>
+          </article>
+          <p class="hint" id="hint" aria-live="polite"></p>
+          <div class="remedies" id="remedies"></div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Present day">
+        <div class="stack finale">
+          <div>
+            <p class="kicker">Final Exhibit: Present Day</p>
+            <h2>One photo. A whole chapter.</h2>
+          </div>
+          <figure class="panel">
+            <div class="frame wide">
+              <img data-slot="together" alt="The two of us" />
+              <span class="missing-label">Add together.jpg<br />next to index.html</span>
+            </div>
+          </figure>
+          <article class="rx">
+            <div class="rx-top">
+              <strong>🎂 Birthday Prescription • Rx #22</strong>
+              <p class="rx-dob">Patient DOB: 07/12/2004</p>
+            </div>
+            <p><b>Patient:</b> <span class="her-name">Nayana</span>, future Ayurvedic legend</p>
+            <p>Only known you a few months, Doc, but your positivity, smile, and our Spotify Jam sessions always bring the best energy. Glad we became friends—wishing the future Ayurvedic legend an amazing birthday!</p>
+            <p class="sign">Rx filled. — your friend</p>
+          </article>
+          <div class="player is-empty" id="player">
+            <iframe
+              id="spotify"
+              title="A song for the birthday"
+              src="about:blank"
+              height="152"
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            ></iframe>
+            <div class="player-note">
+              <strong>Song slot</strong>
+              <span>Paste a Spotify embed link in SPOTIFY_EMBED_SRC and this player comes alive.</span>
+            </div>
+          </div>
+          <button type="button" class="replay" id="replay">Replay Story 🔄</button>
+        </div>
+      </section>
+    </div>
+
+    <nav class="nav">
+      <button type="button" id="back" disabled>Back</button>
+      <button type="button" id="next">Next</button>
+    </nav>
+  </div>
+
+<script>
+  // CUSTOMIZE THIS — the name on the case file and the prescription
+  const HER_NAME = "Nayana";
+
+  // CUSTOMIZE THIS — image files, saved in the same folder as index.html
+  const PHOTOS = {
+    cheeks: "pic1_cheeks.jpg",
+    waving: "pic2_waving.jpg",
+    coconut: "pic3_coconut.jpg",
+    rose: "pic4_rose.jpg",
+    stage: "pic5_stage.jpg",
+    cake: "pic6_cake.jpg",
+    doll: "pic7_doll.jpg",
+    coathand: "pic8_coathand.jpg",
+    dhavani: "pic9_dhavani.jpg",
+    together: "together.jpg"
+  };
+
+  // CUSTOMIZE THIS — narrator lines and speech bubbles are in the HTML above.
+
+  // CUSTOMIZE THIS — Spotify: Share → Embed track → copy the iframe src
+  // Example: "https://open.spotify.com/embed/track/PASTE_THE_TRACK_ID?utm_source=generator"
+  const SPOTIFY_EMBED_SRC = "https://open.spotify.com/track/7ydy12qjUGLieBJ2ARKxkE?si=eCkCtYPmQJ6Ka5hIHV0kgA&utm_source=copy-link";
+
+  const PATIENTS = [
+    {
+      complaint: "Patient #1: Severe Pitta overheat from last-minute BAMS viva panic!",
+      options: [
+        { label: "🌶️ Extra Spicy Chips", correct: false },
+        { label: "🌿 Cooling Brahmi & Deep Breaths", correct: true },
+        { label: "📚 Read 200 More Pages", correct: false }
+      ]
+    },
+    {
+      complaint: "Patient #2: Acute exhaustion from memorizing 500 Sanskrit shlokas!",
+      options: [
+        { label: "🥥 Fresh Coconut Water & Power Nap", correct: true },
+        { label: "⏰ Set 14 Morning Alarms", correct: false },
+        { label: "🧪 Mystery Herbal Potion", correct: false }
+      ]
+    },
+    {
+      complaint: "Patient #3: A friend having a boring day until his favorite future doctor hops on a Spotify Jam!",
+      options: [
+        { label: "🔇 Total Silence", correct: false },
+        { label: "🎧 Spotify Jam & Birthday Cake", correct: true },
+        { label: "📝 Surprise Homework", correct: false }
+      ]
+    }
+  ];
+
+  const CONFETTI_COLORS = ["#2D6A4F", "#E07A5F", "#E9C46A", "#FFFFFF"];
+  const GAME = 8;
+  const FINALE = 9;
+
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const bars = Array.from(document.querySelectorAll(".bars span"));
+  const backBtn = document.getElementById("back");
+  const nextBtn = document.getElementById("next");
+  const live = document.getElementById("live");
+  const progress = document.getElementById("bars");
+  const score = document.getElementById("score");
+  const patientCard = document.getElementById("patientCard");
+  const patientEmoji = document.getElementById("patientEmoji");
+  const patientStatus = document.getElementById("patientStatus");
+  const patientComplaint = document.getElementById("patientComplaint");
+  const remedies = document.getElementById("remedies");
+  const hint = document.getElementById("hint");
+
+  let index = 0;
+  let curedCount = 0;
+  let showing = 0;
+  let lockedRound = false;
+
+  document.querySelectorAll(".her-name").forEach((node) => {
+    node.textContent = HER_NAME;
+  });
+  document.title = "Happy Birthday, " + HER_NAME;
+
+  document.querySelectorAll("img[data-slot]").forEach((img) => {
+    img.src = PHOTOS[img.dataset.slot] + "?v=" + Date.now();
+    img.addEventListener("error", () => img.parentElement.classList.add("is-empty"));
+  });
+
+  const player = document.getElementById("player");
+  if (SPOTIFY_EMBED_SRC) {
+    document.getElementById("spotify").src = SPOTIFY_EMBED_SRC;
+    player.classList.remove("is-empty");
+  }
+
+  function burst(options) {
+    if (typeof confetti !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    confetti(Object.assign({
+      spread: 70,
+      origin: { y: 0.7 },
+      colors: CONFETTI_COLORS,
+      disableForReducedMotion: true
+    }, options));
+  }
+
+  function renderPatient() {
+    const patient = PATIENTS[showing];
+    patientCard.classList.remove("cured", "pop");
+    patientEmoji.textContent = "🥵";
+    patientStatus.textContent = "PATIENT #" + (showing + 1) + " • NEEDS CURE";
+    patientComplaint.textContent = patient.complaint;
+    hint.textContent = "";
+    hint.classList.remove("good", "shake");
+    lockedRound = false;
+    score.textContent = curedCount + "/3 cured";
+    remedies.replaceChildren();
+    patient.options.forEach((option) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "remedy";
+      button.textContent = option.label;
+      button.addEventListener("click", () => chooseRemedy(option.correct));
+      remedies.appendChild(button);
+    });
+  }
+
+  function chooseRemedy(correct) {
+    if (lockedRound || curedCount >= PATIENTS.length) return;
+    if (!correct) {
+      hint.classList.remove("good");
+      hint.textContent = "Not quite, Doc! Try another remedy 🩺";
+      hint.classList.remove("shake");
+      void hint.offsetWidth;
+      hint.classList.add("shake");
+      return;
+    }
+    lockedRound = true;
+    curedCount += 1;
+    patientCard.classList.add("cured", "pop");
+    patientEmoji.textContent = "😌";
+    patientStatus.textContent = "STATUS: CURED! ✅";
+    hint.classList.remove("shake");
+    hint.classList.add("good");
+    hint.textContent = "Spot on, Doctor! Patient healed!";
+    score.textContent = curedCount + "/3 cured";
+    remedies.querySelectorAll("button").forEach((button) => {
+      button.disabled = true;
+    });
+    syncNav();
+    if (curedCount === PATIENTS.length) {
+      burst({ particleCount: 45, spread: 60, origin: { y: 0.78 } });
+      return;
+    }
+    setTimeout(() => {
+      showing = curedCount;
+      renderPatient();
+    }, 1000);
+  }
+
+  function resetGame() {
+    curedCount = 0;
+    showing = 0;
+    renderPatient();
+  }
+
+  function syncNav() {
+    backBtn.disabled = index === 0;
+    const onGame = index === GAME;
+    const gameLocked = onGame && curedCount < PATIENTS.length;
+    nextBtn.textContent = onGame ? "Unlock Finale →" : "Next";
+    nextBtn.disabled = index === FINALE || gameLocked;
+    progress.setAttribute("aria-valuenow", String(index + 1));
+    live.textContent = slides[index].dataset.title + ", " + (index + 1) + " of " + slides.length;
+  }
+
+  function show(nextIndex, direction) {
+    if (index === GAME && nextIndex > index && curedCount < PATIENTS.length) return;
+    const previous = index;
+    index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+    slides.forEach((slide, i) => {
+      slide.classList.remove("active", "forward", "back");
+      slide.toggleAttribute("hidden", i !== index);
+      if (i === index) {
+        slide.classList.add("active", direction);
+        slide.scrollTop = 0;
+      }
+    });
+    bars.forEach((bar, i) => bar.classList.toggle("on", i <= index));
+    syncNav();
+    if (index === FINALE && previous !== FINALE) {
+      burst({ particleCount: 90, spread: 78 });
+      setTimeout(() => burst({ particleCount: 50, spread: 110, origin: { y: 0.55 } }), 220);
+    }
+  }
+
+  document.getElementById("openCase").addEventListener("click", () => show(1, "forward"));
+  nextBtn.addEventListener("click", () => show(index + 1, "forward"));
+  backBtn.addEventListener("click", () => show(index - 1, "back"));
+  document.getElementById("replay").addEventListener("click", () => {
+    resetGame();
+    show(0, "back");
+  });
+
+  resetGame();
+  slides.forEach((slide, i) => slide.toggleAttribute("hidden", i !== 0));
+  syncNav();
+</script>
+</body>
+</html>
