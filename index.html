@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FBF8F1" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Happy Birthday</title>
+  <title>The Unofficial Investigation</title>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -343,7 +343,27 @@
       z-index: 1;
     }
 
-    .finale h2 { font-size: 1.65rem; line-height: 1.05; }
+    .wish-banner {
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--terra);
+      padding: 16px 14px 12px;
+      text-align: center;
+    }
+
+    .wish-banner h2 {
+      font-size: 1.75rem;
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+
+    .wish-date {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.16em;
+      font-size: 0.92rem;
+      color: var(--sage-deep);
+    }
 
     .er h2 { font-size: 1.45rem; line-height: 1.1; margin-bottom: 4px; }
 
@@ -495,17 +515,11 @@
 
     <div class="deck">
       <section class="slide active" data-title="Case file">
-        <div class="file-tab">Dept. of Herbs &amp; Good Vibes</div>
         <article class="file">
-          <div class="stamp">Confidential case file • DOB: 07.12.2004</div>
-          <p class="kicker">Case file no. BAMS-01</p>
-          <h1>The Origin of Dr. <span class="her-name">Nayana</span></h1>
-          <div class="meta">
-            <span>Smile: unstoppable</span>
-            <span>Turning 22</span>
-          </div>
-          <p>I've only known you for a few months, so I did some research to see how you became the person you are today. You're turning 22.</p>
-          <button type="button" class="cta" id="openCase">Open Case File 🌿</button>
+          <div class="stamp">Classified archive • File #0712</div>
+          <h1>The Unofficial Investigation of Dr. <span class="her-name">Nayana</span></h1>
+          <p>I've only known you a few months, so I gathered some historical evidence to see how you became the person you are today.</p>
+          <button type="button" class="cta" id="openCase">Unlock Case File 🔍</button>
         </article>
       </section>
 
@@ -639,11 +653,11 @@
         </div>
       </section>
 
-      <section class="slide" data-title="Present day">
+      <section class="slide" data-title="Birthday">
         <div class="stack finale">
-          <div>
-            <p class="kicker">Final Exhibit: Present Day</p>
-            <h2>One photo. A whole chapter.</h2>
+          <div class="wish-banner">
+            <h2>Happy 22nd Birthday, Dr. <span class="her-name">Nayana</span>! 🎂🥳</h2>
+            <p class="wish-date">07 • 12 • 2004</p>
           </div>
           <figure class="panel">
             <div class="frame wide">
@@ -653,11 +667,9 @@
           </figure>
           <article class="rx">
             <div class="rx-top">
-              <strong>🎂 Birthday Prescription • Rx #22</strong>
-              <p class="rx-dob">Patient DOB: 07/12/2004</p>
+              <strong>Birthday Prescription • Rx #22</strong>
             </div>
-            <p><b>Patient:</b> <span class="her-name">Nayana</span>, future Ayurvedic legend</p>
-            <p>Only known you a few months, Doc, but your positivity, smile, and our Spotify Jam sessions always bring the best energy. Glad we became friends—wishing the future Ayurvedic legend an amazing birthday!</p>
+            <p>Only known you a few months, Doc, but your positivity, smile, and our Spotify Jam sessions always bring the best energy. Glad we became friends—wishing the future Ayurvedic legend the happiest 22nd birthday!</p>
             <p class="sign">Rx filled. — your friend</p>
           </article>
           <div class="player is-empty" id="player">
@@ -707,7 +719,7 @@
 
   // CUSTOMIZE THIS — Spotify: Share → Embed track → copy the iframe src
   // Example: "https://open.spotify.com/embed/track/PASTE_THE_TRACK_ID?utm_source=generator"
-  const SPOTIFY_EMBED_SRC = "https://open.spotify.com/track/7ydy12qjUGLieBJ2ARKxkE?si=eCkCtYPmQJ6Ka5hIHV0kgA&utm_source=copy-link";
+  const SPOTIFY_EMBED_SRC = "https://open.spotify.com/embed/track/7ydy12qjUGLieBJ2ARKxkE?utm_source=generator";
 
   const PATIENTS = [
     {
@@ -762,7 +774,7 @@
   document.querySelectorAll(".her-name").forEach((node) => {
     node.textContent = HER_NAME;
   });
-  document.title = "Happy Birthday, " + HER_NAME;
+  document.title = "The Unofficial Investigation of Dr. " + HER_NAME;
 
   document.querySelectorAll("img[data-slot]").forEach((img) => {
     img.src = PHOTOS[img.dataset.slot] + "?v=" + Date.now();
@@ -869,10 +881,15 @@
       }
     });
     bars.forEach((bar, i) => bar.classList.toggle("on", i <= index));
+    document.title = index === FINALE
+      ? "Happy 22nd Birthday, Dr. " + HER_NAME
+      : "The Unofficial Investigation of Dr. " + HER_NAME;
     syncNav();
     if (index === FINALE && previous !== FINALE) {
-      burst({ particleCount: 90, spread: 78 });
-      setTimeout(() => burst({ particleCount: 50, spread: 110, origin: { y: 0.55 } }), 220);
+      burst({ particleCount: 160, spread: 100, startVelocity: 48, origin: { y: 0.62 } });
+      setTimeout(() => burst({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0, y: 0.7 } }), 160);
+      setTimeout(() => burst({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: 0.7 } }), 160);
+      setTimeout(() => burst({ particleCount: 110, spread: 150, origin: { y: 0.45 }, scalar: 1.05 }), 340);
     }
   }
 
